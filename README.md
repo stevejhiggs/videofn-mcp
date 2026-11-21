@@ -2,8 +2,10 @@
 
 **Video editor for your AI assistant. Builds, checks and renders edits on your Mac.**
 
-videoFn gives Claude, ChatGPT, Codex or any MCP client the tools to edit video
-on your Mac. Your assistant builds the edit, checks its own work and fixes the
+[![videoFn: make and edit videos with Claude or ChatGPT](https://videofn.com/brand/og.png)](https://videofn.com)
+
+[videoFn](https://videofn.com) gives Claude, ChatGPT, Codex or any MCP client
+the tools to edit video on your Mac. Your assistant builds the edit, checks its own work and fixes the
 problems it finds. You watch the live preview, give notes in plain English and
 export the finished MP4.
 
@@ -18,29 +20,43 @@ videoFn is a native video editor for Apple Silicon Macs with a built-in MCP
 server. You brief your AI assistant, and it uses videoFn's tools to build the
 edit from your footage, screen recordings, photos, music or documents.
 
-- **It checks its own work.** videoFn measures text legibility against moving
+- **[It checks its own work.](https://videofn.com/landing/ai-video-review)** videoFn measures text legibility against moving
   backgrounds, cut pacing, speech cuts, audio and visual sync, and the exported
   file. The assistant fixes what the checks find.
 - **You stay in control.** The live preview shows the edit as it takes shape.
   Give notes in plain English, or change timing yourself in the editor.
-- **Rendering happens on your Mac.** No uploads, no render queue.
+- **[Rendering happens on your Mac.](https://videofn.com/landing/local-video-rendering)** No uploads, no render queue.
   Transcription, voiceover, noise reduction, subject tracking and image
   background removal also run on the device. Your assistant receives
   transcripts, measurements and the preview frames it asks for, under its
   provider's terms.
-- **Buy it once.** videoFn is free to try with a watermark on exports. One
+- **[Buy it once.](https://videofn.com/pricing)** videoFn is free to try with a watermark on exports. One
   purchase removes the watermark. No account, no subscription, no credits.
   Your AI assistant is billed separately by its provider.
 
 ## What people make with it
 
-- Product demos and launch videos from screen recordings
-- App Store preview videos
-- Release notes and changelog videos
-- Vertical social clips with captions from longer recordings
-- Explainers from a script, a PDF, a Word document or a spreadsheet
-- Talking-head cleanup: remove filler words and long pauses, add subtitles
-- Beat-synced edits, lyric videos, music videos from photos, YouTube intros
+- [Product demos](https://videofn.com/landing/product-demo-video) and launch
+  videos from [screen recordings](https://videofn.com/landing/screen-recording)
+- [App Store preview videos](https://videofn.com/landing/app-store-preview-video)
+- [Release notes and changelog videos](https://videofn.com/landing/changelog-video)
+- [Vertical social clips](https://videofn.com/landing/social-clips) with
+  captions from longer recordings
+- [Explainers](https://videofn.com/landing/explainer-video) from a script, a
+  [PDF](https://videofn.com/landing/pdf-to-video), a
+  [Word document](https://videofn.com/landing/word-to-video) or a
+  [spreadsheet](https://videofn.com/landing/excel-to-video)
+- [Talking-head cleanup](https://videofn.com/landing/speech-cleanup): remove
+  filler words and long pauses, add
+  [subtitles](https://videofn.com/landing/captions-and-subtitles)
+- [Beat-synced edits](https://videofn.com/landing/audio-synced-editing),
+  [lyric videos](https://videofn.com/landing/lyric-video),
+  [music videos from photos](https://videofn.com/landing/music-video-from-photos),
+  [YouTube intros](https://videofn.com/landing/youtube-intro) and
+  [video ads](https://videofn.com/landing/video-ads)
+
+See [all use cases](https://videofn.com/landing) and
+[all features](https://videofn.com/features).
 
 ## Example prompts
 
@@ -50,6 +66,16 @@ edit from your footage, screen recordings, photos, music or documents.
 - "Turn this PDF report into a two-minute narrated explainer with animated
   charts."
 - "Make a vertical clip of the best 45 seconds of this podcast recording."
+
+## Guides
+
+- [Can Claude edit videos? How to do it on Mac](https://videofn.com/guides/can-claude-edit-videos)
+- [Edit video with Claude](https://videofn.com/landing/edit-video-with-claude)
+  and [edit video with ChatGPT](https://videofn.com/landing/edit-video-with-chatgpt)
+- [How to make a product demo video for your app](https://videofn.com/guides/make-a-product-demo-video)
+- [How to add subtitles to a video on Mac](https://videofn.com/guides/add-subtitles-to-video-mac)
+- [How to remove silence from a video on Mac](https://videofn.com/guides/remove-silence-from-video)
+- [How to cut a video to the beat of a song](https://videofn.com/guides/cut-video-to-the-beat)
 
 ## Requirements
 
@@ -81,6 +107,8 @@ assistant first needs it.
 ## Links
 
 - Website: [videofn.com](https://videofn.com)
+- How it works: [videofn.com/how-it-works](https://videofn.com/how-it-works)
+- Guides: [videofn.com/guides](https://videofn.com/guides)
 - Download: [videofn.com/download](https://videofn.com/download)
 - Pricing: [videofn.com/pricing](https://videofn.com/pricing)
 - Privacy: [videofn.com/privacy](https://videofn.com/privacy)
