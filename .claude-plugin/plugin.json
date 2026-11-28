@@ -1,0 +1,27 @@
+{
+  "name": "videofn",
+  "displayName": "videoFn",
+  "version": "1.5.3",
+  "description": "Turn your footage, recordings and documents into finished videos. Claude edits on your Mac, checks its own work and renders the MP4. Needs the videoFn app.",
+  "author": {
+    "name": "Silent Kite",
+    "email": "support@videofn.com",
+    "url": "https://videofn.com"
+  },
+  "homepage": "https://videofn.com",
+  "repository": "https://github.com/stevejhiggs/videofn-mcp",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "video-editing",
+    "captions",
+    "screen-recording",
+    "animation",
+    "macos"
+  ],
+  "icon": "./icon.png",
+  "privacyPolicyUrl": "https://videofn.com/privacy",
+  "termsOfServiceUrl": "https://videofn.com/terms",
+  "supportUrl": "https://videofn.com/support",
+  "documentationUrl": "https://videofn.com/how-it-works"
+}
