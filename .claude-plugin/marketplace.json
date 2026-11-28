@@ -1,0 +1,20 @@
+{
+  "name": "videofn",
+  "owner": {
+    "name": "Silent Kite",
+    "email": "support@videofn.com",
+    "url": "https://videofn.com"
+  },
+  "metadata": {
+    "description": "videoFn: the video editor for Claude on your Mac."
+  },
+  "plugins": [
+    {
+      "name": "videofn",
+      "source": "./",
+      "description": "Turn your footage, recordings and documents into finished videos. Claude edits on your Mac, checks its own work and renders the MP4. Needs the videoFn app.",
+      "category": "productivity",
+      "homepage": "https://videofn.com"
+    }
+  ]
+}
