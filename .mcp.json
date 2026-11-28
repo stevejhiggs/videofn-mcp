@@ -1,10 +1,13 @@
 {
   "mcpServers": {
     "videoFn": {
-      "command": "node",
+      "command": "/bin/sh",
       "args": [
-        "${CLAUDE_PLUGIN_ROOT}/server/index.cjs"
-      ]
+        "${CLAUDE_PLUGIN_ROOT}/server/launch.sh"
+      ],
+      "env": {
+        "CLAUDE_PLUGIN_ROOT": "${CLAUDE_PLUGIN_ROOT}"
+      }
     }
   }
 }
