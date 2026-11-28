@@ -9,10 +9,17 @@ the tools to edit video on your Mac. Your assistant builds the edit, checks its 
 problems it finds. You watch the live preview, give notes in plain English and
 export the finished MP4.
 
-This repository publishes the videoFn connector for Claude Desktop
-(`videoFn.mcpb`) and the metadata for the
-[MCP Registry](https://registry.modelcontextprotocol.io). The videoFn app itself
-is at [videofn.com](https://videofn.com).
+> [!IMPORTANT]
+> **You need the videoFn app to make videos.** This plugin and connector only
+> connect your assistant to the app. They contain no video editor. Download
+> videoFn for your Apple Silicon Mac from
+> [videofn.com/download](https://videofn.com/download), move it to
+> Applications and open it one time. Until the app is installed, your
+> assistant can only tell you where to download it.
+
+This repository publishes the videoFn Claude plugin, the videoFn connector for
+Claude Desktop (`videoFn.mcpb`) and the metadata for the
+[MCP Registry](https://registry.modelcontextprotocol.io).
 
 ## What it does
 
@@ -80,7 +87,7 @@ See [all use cases](https://videofn.com/landing) and
 ## Requirements
 
 - An Apple Silicon Mac
-- The videoFn app
+- **The videoFn app**, from [videofn.com/download](https://videofn.com/download). Every edit and render happens in the app.
 - An MCP client: Claude Desktop, Claude Code, ChatGPT, OpenAI Codex or another
   client
 
@@ -91,6 +98,17 @@ See [all use cases](https://videofn.com/landing) and
 2. On the launch screen, select **Connect** for your assistant.
 3. Ask your assistant for a video.
 
+**Claude plugin:** this repository is also a Claude plugin. First install the
+videoFn app (step 1 above). Then, in Claude Code, install the plugin with one
+command:
+
+```
+/plugin install videofn --marketplace stevejhiggs/videofn-mcp
+```
+
+The plugin cannot make videos without the videoFn app. Until the app is
+installed, it only tells Claude where to download it.
+
 **Claude Desktop only:** you can also install the connector first. Download
 `videoFn.mcpb` from the
 [latest release](https://github.com/stevejhiggs/videofn-mcp/releases/latest)
@@ -99,7 +117,9 @@ it tells Claude where to download it.
 
 ## How the connector works
 
-`videoFn.mcpb` contains a small launcher and no editor code. The launcher
+`videoFn.mcpb` and the plugin contain the same small launcher
+(`server/index.cjs`) and no editor code. The launcher uses only Node.js
+built-in modules and makes no network requests. It
 starts the MCP broker inside the installed videoFn app, so the connector always
 matches the app version you have. The broker starts the app when your
 assistant first needs it.
@@ -116,5 +136,5 @@ assistant first needs it.
 
 ## Licence
 
-The files in this repository, including the launcher in `videoFn.mcpb`, are
+The files in this repository, including the launcher in `videoFn.mcpb` and the plugin, are
 under the MIT licence. The videoFn app is proprietary software.
