@@ -1,7 +1,7 @@
 {
   "name": "videofn",
   "displayName": "videoFn",
-  "version": "1.5.3",
+  "version": "2.0.0",
   "description": "Turn your footage, recordings and documents into finished videos. Claude edits on your Mac, checks its own work and renders the MP4. Needs the videoFn app.",
   "author": {
     "name": "Silent Kite",
