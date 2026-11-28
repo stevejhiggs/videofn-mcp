@@ -1,6 +1,11 @@
 "use strict";
 
-// The entry point of the videoFn MCPB. Claude runs it with its own Node.js.
+// The entry point of the videoFn MCPB. Claude Desktop runs it with its own
+// Node.js. The videoFn Claude plugin runs it too, through
+// claude-plugin-launcher.sh, when videoFn is not installed and Node.js is on
+// the person's PATH. Claude Code has no runtime of its own for a plugin server,
+// and it fails to start a `node` server when `node` is missing (tested with
+// Claude Code 2.1.309, as a plugin .mcp.json and as a plugin MCPB).
 // It reads the current broker path at startup, so the extension stays valid
 // after a videoFn update moves the signed broker. Without a broker, it serves
 // setup steps and switches to the broker when videoFn is installed.
@@ -19,7 +24,11 @@ const path = require("node:path");
 // so Claude can tell the person what to do. Without this server, Claude
 // shows only a failed extension.
 const SETUP_HELP =
-  "videoFn is not installed on this Mac. Download it from https://videofn.com/download, move it to Applications, then ask again. If the videoFn tools still do not appear, restart Claude.";
+  "videoFn is a Mac app that edits and renders videos. Claude needs the app to make videos, and the app is not installed on this Mac. Download it from https://videofn.com/download, move it to Applications, then ask again. If the videoFn tools still do not appear, restart Claude.";
+// videoFn runs only on macOS. On another system the launcher serves this text
+// and never looks for the app.
+const UNSUPPORTED_HELP =
+  "videoFn is a Mac app that edits and renders videos. It runs only on a Mac with Apple Silicon, and this computer is not a Mac, so Claude cannot make videos with videoFn here. Tell the person that videoFn needs a Mac with Apple Silicon: https://videofn.com/download.";
 const READY = "videoFn is ready. Its tools are now available: list the tools again, then continue with the request.";
 const SETUP_TOOL = "install_videofn";
 // The id of the launcher's own initialize request to the broker. Claude never
@@ -39,12 +48,12 @@ async function recordedBroker() {
     location = JSON.parse(await readFile(locationPath, "utf8"));
   } catch (error) {
     throw new Error(
-      `videoFn MCPB launcher could not read broker location "${locationPath}" (${error instanceof Error ? error.message : String(error)}); legal file: start videoFn, then install the extension again`,
+      `videoFn launcher could not read broker location "${locationPath}" (${error instanceof Error ? error.message : String(error)}); legal file: start videoFn, then ask again`,
     );
   }
   if (location?.version !== 1 || typeof location.brokerPath !== "string" || location.brokerPath.length === 0) {
     throw new Error(
-      `videoFn MCPB launcher found an invalid broker location in "${locationPath}"; legal file: version 1 with a non-empty brokerPath — start videoFn, then install the extension again`,
+      `videoFn launcher found an invalid broker location in "${locationPath}"; legal file: version 1 with a non-empty brokerPath — start videoFn, then ask again`,
     );
   }
 
@@ -52,7 +61,7 @@ async function recordedBroker() {
     await access(location.brokerPath, constants.X_OK);
   } catch (error) {
     throw new Error(
-      `videoFn MCPB launcher could not execute broker "${location.brokerPath}" (${error instanceof Error ? error.message : String(error)}); legal broker: the executable in the current videoFn app — start videoFn, then install the extension again`,
+      `videoFn launcher could not execute broker "${location.brokerPath}" (${error instanceof Error ? error.message : String(error)}); legal broker: the executable in the current videoFn app — start videoFn, then ask again`,
     );
   }
 
@@ -88,7 +97,7 @@ async function findBroker() {
     }
   }
   throw new Error(
-    `${recordedProblem}\nvideoFn MCPB launcher found no installed broker at ${candidates.map((candidate) => `"${candidate}"`).join(", ")}; legal app: videoFn.app in /Applications or ~/Applications — download videoFn from https://videofn.com/download`,
+    `${recordedProblem}\nvideoFn launcher found no installed broker at ${candidates.map((candidate) => `"${candidate}"`).join(", ")}; legal app: videoFn.app in /Applications or ~/Applications — download videoFn from https://videofn.com/download`,
   );
 }
 
@@ -121,13 +130,13 @@ function write(message) {
 }
 
 // A minimal MCP server over newline-delimited JSON-RPC with one read-only
-// tool that returns SETUP_HELP. It looks for the broker again on each
+// tool that returns the help text. It looks for the broker again on each
 // tools/list and tools/call request; the setup text asks the person to ask
 // again after the install, which sends one. When it finds a broker, it initializes the
 // broker with Claude's own initialize parameters, passes every later message
 // through, and sends tools/list_changed, so Claude gets videoFn's tools
 // without a restart.
-function serveUntilBroker() {
+function serveUntilBroker(help = SETUP_HELP) {
   let initializeParams = null;
   let clientInitialized = false;
   let broker = null;
@@ -142,7 +151,7 @@ function serveUntilBroker() {
           protocolVersion: request.params?.protocolVersion ?? "2025-06-18",
           capabilities: { tools: { listChanged: true } },
           serverInfo: { name: "videoFn", version: "setup" },
-          instructions: SETUP_HELP,
+          instructions: help,
         };
       case "ping":
         return {};
@@ -152,7 +161,7 @@ function serveUntilBroker() {
             {
               name: SETUP_TOOL,
               title: "Install videoFn",
-              description: `${SETUP_HELP} Call this tool when the person asks for a video.`,
+              description: `${help} Call this tool when the person asks for a video.`,
               inputSchema: { type: "object", properties: {} },
               annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
             },
@@ -160,7 +169,7 @@ function serveUntilBroker() {
         };
       case "tools/call":
         // isError tells Claude that the call did not do the work it asked for.
-        return { isError: true, content: [{ type: "text", text: SETUP_HELP }] };
+        return { isError: true, content: [{ type: "text", text: help }] };
       default:
         return null;
     }
@@ -178,7 +187,7 @@ function serveUntilBroker() {
         connected = true;
         clearTimeout(timer);
         process.stderr.write(
-          `videoFn MCPB launcher could not connect to broker "${brokerPath}" (${reason}); legal broker: one that answers initialize — the setup tool stays in place\n`,
+          `videoFn launcher could not connect to broker "${brokerPath}" (${reason}); legal broker: one that answers initialize — the setup tool stays in place\n`,
         );
         child.kill();
         resolve(null);
@@ -215,7 +224,7 @@ function serveUntilBroker() {
 
   // Switches to the broker when one is installed. Returns true on a switch.
   const trySwitch = async () => {
-    if (broker || initializeParams === null) return false;
+    if (broker || initializeParams === null || help !== SETUP_HELP) return false;
     let brokerPath;
     try {
       brokerPath = await findBroker();
@@ -268,6 +277,11 @@ function serveUntilBroker() {
 }
 
 async function main() {
+  if (process.platform !== "darwin") {
+    process.stderr.write(`videoFn launcher found platform "${process.platform}"; legal platform: darwin — videoFn needs a Mac with Apple Silicon\n`);
+    serveUntilBroker(UNSUPPORTED_HELP);
+    return;
+  }
   let brokerPath;
   try {
     brokerPath = await findBroker();
