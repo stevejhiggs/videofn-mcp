@@ -117,12 +117,48 @@ it tells Claude where to download it.
 
 ## How the connector works
 
-`videoFn.mcpb` and the plugin contain the same small launcher
-(`server/index.cjs`) and no editor code. The launcher uses only Node.js
-built-in modules and makes no network requests. It
-starts the MCP broker inside the installed videoFn app, so the connector always
-matches the app version you have. The broker starts the app when your
-assistant first needs it.
+The connector and the plugin contain small launchers and no editor code. They
+make no network requests. Each launcher starts the MCP broker
+inside the installed videoFn app, so the connector always matches the app
+version you have. The broker starts the app when your assistant first needs
+it.
+
+- `videoFn.mcpb` runs `server/index.cjs` with the Node.js inside Claude
+  Desktop. The launcher uses only Node.js built-in modules.
+- The plugin runs `server/launch.sh` with `/bin/sh`, so it needs no Node.js.
+  The script finds the broker from the location file that videoFn writes in
+  `~/Library/Application Support/videoFn`, or in `/Applications` or
+  `~/Applications`, and replaces itself with the broker. When videoFn is not
+  installed, it runs `server/index.cjs` if Node.js is present. Otherwise it
+  answers Claude itself with the download steps.
+
+## Security
+
+videoFn's tools can read and write files, import media from URLs, record the
+screen and control a browser. So only your assistant, running as your macOS
+user, can reach them:
+
+- **Your assistant starts the connection.** The assistant starts the launcher
+  as a child process and talks to it through standard input and output. The
+  launcher then becomes the MCP broker. Only the process that started it can
+  send it messages.
+- **The broker reaches the app through a private socket.** The app listens on
+  a Unix domain socket at
+  `~/Library/Application Support/videoFn/mcp.sock`. The folder has mode
+  `0700` and the socket has mode `0600`, so only your macOS user can open it.
+  The app sets these permissions before it makes the socket available.
+- **No network port.** The app opens no TCP port for MCP, so other computers,
+  other users on your Mac and web pages in your browser cannot connect to it,
+  and no other program can take its place on a port.
+- **The app checks each request.** It accepts only localhost `Host` and
+  `Origin` headers, and it accepts only a broker that matches the installed
+  app.
+- **The launchers make no network requests.** They only find the broker and
+  start it, or tell your assistant how to install videoFn.
+
+Your projects, media and exports stay on your Mac. Your assistant receives
+the tool results that it asks for, such as transcripts, measurements and
+preview frames. Read [videofn.com/privacy](https://videofn.com/privacy).
 
 ## Links
 
