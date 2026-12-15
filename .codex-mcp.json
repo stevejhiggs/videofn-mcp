@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "videoFn": {
+      "command": "/bin/sh",
+      "args": [
+        "./server/launch.sh"
+      ],
+      "cwd": "."
+    }
+  }
+}
