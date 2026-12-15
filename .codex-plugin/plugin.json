@@ -1,0 +1,33 @@
+{
+  "name": "videofn",
+  "version": "2.1.0",
+  "description": "Turn your footage, recordings and documents into finished videos. ChatGPT edits on your Mac, checks its own work and renders the MP4. Needs the videoFn app.",
+  "author": {
+    "name": "Silent Kite",
+    "email": "support@videofn.com",
+    "url": "https://videofn.com"
+  },
+  "homepage": "https://videofn.com",
+  "repository": "https://github.com/stevejhiggs/videofn-mcp",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "video-editing",
+    "captions",
+    "screen-recording",
+    "animation",
+    "macos"
+  ],
+  "mcpServers": "./.codex-mcp.json",
+  "interface": {
+    "displayName": "videoFn",
+    "shortDescription": "Make finished videos from your footage on your Mac",
+    "developerName": "Silent Kite",
+    "category": "Productivity",
+    "websiteURL": "https://videofn.com",
+    "privacyPolicyURL": "https://videofn.com/privacy",
+    "termsOfServiceURL": "https://videofn.com/terms",
+    "composerIcon": "./icon.png",
+    "logo": "./icon.png"
+  }
+}
