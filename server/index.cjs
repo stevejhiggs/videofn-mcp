@@ -2,7 +2,7 @@
 
 // The entry point of the videoFn MCPB. Claude Desktop runs it with its own
 // Node.js. The videoFn Claude plugin runs it too, through
-// claude-plugin-launcher.sh, when videoFn is not installed and Node.js is on
+// claude-plugin-launcher.sh or claude-plugin-launcher.cmd, when videoFn is not installed and Node.js is on
 // the person's PATH. Claude Code has no runtime of its own for a plugin server,
 // and it fails to start a `node` server when `node` is missing (tested with
 // Claude Code 2.1.309, as a plugin .mcp.json and as a plugin MCPB).
@@ -10,9 +10,10 @@
 // after a videoFn update moves the signed broker. Without a broker, it serves
 // setup steps and switches to the broker when videoFn is installed.
 //
-// The fallback path below must match claudeExtensionBrokerLocationPath in
-// claude-extension.ts. The test "uses the standard macOS location when Claude
-// omits the manifest environment" pins the two together.
+// The fallback paths below must match brokerLocationPath in
+// electron/platform/. The tests "uses the standard macOS location when Claude
+// omits the manifest environment" and "uses the standard Windows location" pin
+// them together.
 
 const { spawn } = require("node:child_process");
 const { constants } = require("node:fs");
@@ -25,8 +26,9 @@ const path = require("node:path");
 // shows only a failed extension.
 const SETUP_HELP =
   "videoFn is a Mac app that edits and renders videos. Claude needs the app to make videos, and the app is not installed on this Mac. Download it from https://videofn.com/download, move it to Applications, then ask again. If the videoFn tools still do not appear, restart Claude.";
-// videoFn runs only on macOS. On another system the launcher serves this text
-// and never looks for the app.
+// The released videoFn runs only on macOS. On Windows, the launcher looks for
+// the app, and it serves this text when it finds none. Change that when a
+// Windows app is released. On another system it never looks for the app.
 const UNSUPPORTED_HELP =
   "videoFn is a Mac app that edits and renders videos. It runs only on a Mac with Apple Silicon, and this computer is not a Mac, so Claude cannot make videos with videoFn here. Tell the person that videoFn needs a Mac with Apple Silicon: https://videofn.com/download.";
 const READY = "videoFn is ready. Its tools are now available: list the tools again, then continue with the request.";
@@ -36,12 +38,24 @@ const SETUP_TOOL = "install_videofn";
 const LAUNCHER_INITIALIZE_ID = "videofn-launcher-initialize";
 // The broker answers initialize itself, before it starts the app.
 const BROKER_INITIALIZE_TIMEOUT_MS = 30_000;
+// windowsHide stops Windows from opening a console window for the broker.
+const BROKER_OPTIONS = { stdio: ["pipe", "pipe", "pipe"], windowsHide: true };
+
+const WINDOWS = process.platform === "win32";
+
+function localAppData() {
+  return process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local");
+}
+
+// The folder of videoFn's own files.
+function dataDirectory() {
+  return WINDOWS ? path.join(localAppData(), "videoFn") : path.join(os.homedir(), "Library", "Application Support", "videoFn");
+}
 
 // The executable broker that videoFn recorded. Throws an actionable error
 // when the location file or the broker is missing.
 async function recordedBroker() {
-  const locationPath =
-    process.env.VIDEOFN_BROKER_LOCATION || path.join(os.homedir(), "Library", "Application Support", "videoFn", "mcp-broker-location.json");
+  const locationPath = process.env.VIDEOFN_BROKER_LOCATION || path.join(dataDirectory(), "mcp-broker-location.json");
 
   let location;
   try {
@@ -70,13 +84,23 @@ async function recordedBroker() {
 
 // The broker inside an installed videoFn, in each folder that can hold the
 // app. videoFn writes the location file when it first opens, so an app that
-// was never opened has only this path. VIDEOFN_APPLICATION_DIRECTORIES, a
-// colon-separated list, replaces the folders.
+// was never opened has only this path. VIDEOFN_APPLICATION_DIRECTORIES, a list
+// in the form of PATH, replaces the folders. The Windows folders are the two
+// defaults of the electron-builder installer: for one user, and for all users.
+// A Microsoft Store package has a folder that changes with each version, and
+// Windows hides its location file from other programs until the usual folder
+// exists. Its broker has an alias instead, at the same path for each version.
 function bundledBrokerPaths() {
-  const directories = process.env.VIDEOFN_APPLICATION_DIRECTORIES?.split(":") ?? ["/Applications", path.join(os.homedir(), "Applications")];
-  return directories
-    .filter((directory) => directory.length > 0)
-    .map((directory) => path.join(directory, "videoFn.app", "Contents", "Resources", "videofn-mcp-broker"));
+  const standard = WINDOWS
+    ? [path.join(localAppData(), "Programs"), process.env.ProgramFiles ?? ""]
+    : ["/Applications", path.join(os.homedir(), "Applications")];
+  const directories = process.env.VIDEOFN_APPLICATION_DIRECTORIES?.split(path.delimiter) ?? standard;
+  const broker = WINDOWS ? ["videoFn", "resources", "videofn-mcp-broker.exe"] : ["videoFn.app", "Contents", "Resources", "videofn-mcp-broker"];
+  const paths = directories.filter((directory) => directory.length > 0).map((directory) => path.join(directory, ...broker));
+  if (WINDOWS && process.env.VIDEOFN_APPLICATION_DIRECTORIES === undefined) {
+    paths.push(path.join(localAppData(), "Microsoft", "WindowsApps", "videofn-mcp-broker.exe"));
+  }
+  return paths;
 }
 
 // The recorded broker, else the first executable broker in an installed app.
@@ -96,8 +120,9 @@ async function findBroker() {
       // Not installed in this folder; try the next one.
     }
   }
+  const legal = WINDOWS ? "videoFn in its standard install folder or from the Microsoft Store" : "videoFn.app in /Applications or ~/Applications";
   throw new Error(
-    `${recordedProblem}\nvideoFn launcher found no installed broker at ${candidates.map((candidate) => `"${candidate}"`).join(", ")}; legal app: videoFn.app in /Applications or ~/Applications — download videoFn from https://videofn.com/download`,
+    `${recordedProblem}\nvideoFn launcher found no installed broker at ${candidates.map((candidate) => `"${candidate}"`).join(", ")}; legal app: ${legal} — download videoFn from https://videofn.com/download`,
   );
 }
 
@@ -179,7 +204,7 @@ function serveUntilBroker(help = SETUP_HELP) {
   // the running broker, or null when it fails to start or answer.
   const connect = (brokerPath) =>
     new Promise((resolve) => {
-      const child = spawn(brokerPath, [], { stdio: ["pipe", "pipe", "pipe"] });
+      const child = spawn(brokerPath, [], BROKER_OPTIONS);
       child.stderr.pipe(process.stderr);
       let connected = false;
       const fail = (reason) => {
@@ -277,7 +302,7 @@ function serveUntilBroker(help = SETUP_HELP) {
 }
 
 async function main() {
-  if (process.platform !== "darwin") {
+  if (process.platform !== "darwin" && !WINDOWS) {
     process.stderr.write(`videoFn launcher found platform "${process.platform}"; legal platform: darwin — videoFn needs a Mac with Apple Silicon\n`);
     serveUntilBroker(UNSUPPORTED_HELP);
     return;
@@ -288,11 +313,11 @@ async function main() {
   } catch (error) {
     // Claude keeps standard error in its MCP log.
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-    serveUntilBroker();
+    serveUntilBroker(WINDOWS ? UNSUPPORTED_HELP : SETUP_HELP);
     return;
   }
 
-  const broker = spawn(brokerPath, [], { stdio: ["pipe", "pipe", "pipe"] });
+  const broker = spawn(brokerPath, [], BROKER_OPTIONS);
   process.stdin.pipe(broker.stdin);
   broker.stdout.pipe(process.stdout);
   broker.stderr.pipe(process.stderr);
