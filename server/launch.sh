@@ -1,6 +1,6 @@
 #!/bin/sh
-# The entry point of the videoFn Claude plugin. The plugin's .mcp.json runs
-# it with /bin/sh. It needs no runtime, because Claude Code provides none for
+# The entry point of the videoFn Claude plugin on a Mac. The plugin runs it with
+# /bin/sh. claude-plugin-launcher.cmd is the Windows version. It needs no runtime, because Claude Code provides none for
 # a plugin server. It chooses one of three paths:
 #
 # 1. videoFn is installed: it replaces itself with the MCP broker inside the
@@ -16,7 +16,10 @@
 # its full path, so it does not depend on the PATH. It writes to standard
 # error only on paths 2 and 3: Claude Code logs all standard error as errors.
 
-plugin_root=${CLAUDE_PLUGIN_ROOT:-"${0%/*}/.."}
+# The folder of this script, not CLAUDE_PLUGIN_ROOT: Claude Code 2.1.352 gave
+# that variable the literal text "${CLAUDE_PLUGIN_ROOT}" when the plugin's own
+# "env" set it.
+server_directory=${0%/*}
 help_steps="videoFn is a Mac app that edits and renders videos. Claude needs the app to make videos, and the app is not installed on this Mac. Download it from https://videofn.com/download, move it to Applications, then restart Claude."
 help_platform="videoFn is a Mac app that edits and renders videos. It runs only on a Mac with Apple Silicon, and this computer is not a Mac, so Claude cannot make videos with videoFn here. Tell the person that videoFn needs a Mac with Apple Silicon: https://videofn.com/download."
 
@@ -52,7 +55,7 @@ fi
 
 # Path 2.
 if node=$(command -v node); then
-  exec "$node" "$plugin_root/server/index.cjs"
+  exec "$node" "$server_directory/index.cjs"
 fi
 
 # Path 3: a minimal MCP server over newline-delimited JSON-RPC, with one
