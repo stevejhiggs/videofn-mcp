@@ -17,13 +17,13 @@
     "url": "https://github.com/stevejhiggs/videofn-mcp",
     "source": "github"
   },
-  "version": "1.7.0",
+  "version": "1.7.1",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/stevejhiggs/videofn-mcp/releases/download/v1.7.0/videoFn.mcpb",
-      "version": "1.7.0",
-      "fileSha256": "2039bc72c2f753d06805feb7bcc33f7c373c0251bcc4f2576fb842fa2ca99743",
+      "identifier": "https://github.com/stevejhiggs/videofn-mcp/releases/download/v1.7.1/videoFn.mcpb",
+      "version": "1.7.1",
+      "fileSha256": "2240cf64b324b3f347b95771d01e51e66b0c02596030606e368b8413efd7646a",
       "transport": {
         "type": "stdio"
       }
